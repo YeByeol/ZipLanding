@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>살동말동 — 팀 데모데이</title>
+<link rel="icon" href="assets/brand/dongdong-icon-light.svg">
+<style>
+/* ===========================================
+   글꼴: 앱과 같은 Pretendard를 같은 폴더에서 읽는다(오프라인, CDN 없음)
+   =========================================== */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('assets/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: block;
+}
+
+/* ===========================================
+   색·글자 변수
+   바탕은 모든 장면이 하나(앱 판 색 --board). 강조는 바탕을 바꾸지 않고 남색 면 하나로
+   =========================================== */
+:root {
+  --ground: #f4f6f8;     /* 앱 --board */
+  --surface: #ffffff;
+  --ink: #152849;        /* 동동이 윤곽선 */
+  --ink-2: #44506a;
+  --line: rgba(21, 40, 73, .12);
+  --blue: #234ecb;       /* 로고 글자 */
+  --sun: #ffda55;        /* 동동이 얼굴 */
+  --plane: #152849;      /* 강조 면 */
+  --on-plane: #ffffff;
+  --on-plane-2: #c3cee6;
+  --hue-price: #0f766e; --hue-building: #475569; --hue-terrain: #94592c; --hue-transit: #255ac2; --hue-facility: #227a27; --hue-flood: #12729c; --hue-sun: #a66710; --hue-population: #9e2f6b; --hue-noise: #a62a27;
+  --font: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);   /* emil-design-eng 강한 ease-out */
+  --stage-bg: #0c1426;
+  --slide-bg: var(--ground);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE (frontend-slides viewport-base.css 전체)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   공통 장면 틀: 왼쪽 120px 선에 맞춘다
+   =========================================== */
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.slide { font-family: var(--font); color: var(--ink); font-size: 32px; line-height: 1.45; word-break: keep-all; }
+
+/* 등고선: 지형을 읽는 서비스라 옅게 한 겹 */
+#contour-set path { fill: none; stroke: currentColor; stroke-width: 2; }
+.contours { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; pointer-events: none; color: rgba(21, 40, 73, .06); }
+
+.title { position: absolute; left: 120px; top: 112px; font-size: 76px; line-height: 1.16; font-weight: 820; letter-spacing: -0.032em; }
+.num { font-variant-numeric: tabular-nums; }
+.big { font-weight: 880; letter-spacing: -0.045em; color: var(--blue); line-height: 1; }
+.big small { font-size: .4em; font-weight: 760; letter-spacing: -0.02em; margin-left: .12em; color: var(--ink); }
+.muted { color: var(--ink-2); }
+
+/* 동동이 */
+.dd { position: absolute; }
+.bubble { position: absolute; background: var(--surface); color: var(--ink); border-radius: 28px 28px 28px 8px; padding: 22px 32px; font-size: 40px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; box-shadow: 0 1px 0 var(--line), 0 16px 32px -18px rgba(21, 40, 73, .45); }
+
+/* 실제 화면 틀과 잘라 키운 화면 */
+.shot { position: absolute; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px var(--line), 0 30px 60px -30px rgba(21, 40, 73, .55); }
+.shot img { display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.crop { background-repeat: no-repeat; background-size: var(--bw) auto; background-position: var(--bx) var(--by); }
+
+/* 강조 면: 바탕은 그대로 두고 면 하나만 남색 */
+.plane { position: absolute; background: var(--plane); color: var(--on-plane); border-radius: 36px; }
+
+/* ===========================================
+   움직임: 장면에 들어올 때 한 번. transform·opacity만
+   =========================================== */
+.in { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
+.slide.visible .in { opacity: 1; transform: none; }
+.pop { opacity: 0; transform: translateY(24px) scale(.92); transform-origin: 50% 100%; transition: opacity .45s var(--ease-out), transform .7s var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
+.slide.visible .pop { opacity: 1; transform: none; }
+.step { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease-out), transform .5s var(--ease-out); }
+.step.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .in, .pop, .step { transform: none !important; transition: opacity .2s linear !important; transition-delay: 0s !important; }
+}
+
+/* ===========================================
+   1 표지
+   =========================================== */
+.s1 .logo { position: absolute; left: 112px; top: 270px; width: 1000px; }
+.s1 .tag { position: absolute; left: 124px; top: 660px; font-size: 72px; font-weight: 820; letter-spacing: -0.035em; }
+.s1 .meta { position: absolute; left: 126px; top: 778px; font-size: 32px; font-weight: 600; }
+.s1 .dd { right: 140px; top: 230px; width: 600px; height: 600px; }
+
+/* ===========================================
+   2 주인공의 질문(약): 생각 풍선이 하나씩 천천히
+   =========================================== */
+.s2 .who { position: absolute; left: 120px; top: 420px; display: flex; align-items: center; gap: 18px; font-size: 36px; font-weight: 700; color: var(--ink-2); }
+.s2 .who .tagx { position: static; font-size: 26px; padding: 6px 18px; }
+.s2 .thought { position: absolute; left: var(--x); top: var(--y); background: var(--surface); border-radius: 48px; padding: 26px 44px; font-size: 52px; font-weight: 820; letter-spacing: -0.025em; box-shadow: 0 1px 0 var(--line), 0 18px 36px -22px rgba(21, 40, 73, .45); transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out); }
+.s2 .thought::after { content: ''; position: absolute; left: 56px; bottom: -26px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+.s2 .dd { left: 110px; top: 640px; width: 300px; height: 300px; }
+
+/* ===========================================
+   3 문제
+   =========================================== */
+.tagx { position: absolute; right: 120px; top: 130px; font-size: 28px; font-weight: 700; color: var(--ink-2); padding: 8px 22px; border-radius: 999px; border: 2px dashed rgba(21, 40, 73, .35); }
+.grid3 { position: absolute; left: 120px; right: 120px; display: grid; grid-template-columns: 300px 1fr 1fr; column-gap: 40px; align-items: baseline; }
+.s3 .head { top: 380px; }
+.bname { font-size: 32px; font-weight: 750; color: var(--ink-2); }
+.bprice { font-size: 64px; font-weight: 860; letter-spacing: -0.03em; color: var(--blue); }
+.s3 .rows { position: absolute; left: 0; right: 0; top: 540px; }
+.s3 .rows .grid3 { position: relative; left: auto; right: auto; margin: 0 120px; padding: 22px 0; border-top: 2px solid var(--line); font-size: 40px; font-weight: 700; }
+.dk { display: inline-flex; align-items: center; gap: 16px; font-weight: 800; color: var(--h); }
+.dk::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--h); }
+
+/* ===========================================
+   5 그 동네 분위기는? 서울 → 동네 확대, 겹 하나씩(강)
+   지도는 장면 전체. 운영 화면 2880×1800에서 메뉴 막대를 뺀 2578×1450(16:9)을 잘라 1920×1080에
+   =========================================== */
+.s5 .map { position: absolute; inset: 0; overflow: hidden; background: #e9ecef; }
+.s5 .L { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 2145px auto; background-position: -112px -127px; opacity: 0; transition: opacity .5s var(--ease-out); }
+.s5 .L.seoul { opacity: 1; transform-origin: 842px 687px; transition: transform 1.1s cubic-bezier(0.77, 0, 0.175, 1), opacity .45s var(--ease-out) .65s; }
+.s5 .L.base { transform-origin: 960px 544px; transform: scale(.84); transition: transform 1.1s cubic-bezier(0.77, 0, 0.175, 1), opacity .5s var(--ease-out) .55s; }
+.s5:not([data-k="0"]) .L.seoul { transform: translate(118px, -143px) scale(6); opacity: 0; }
+.s5:not([data-k="0"]) .L.base { transform: none; opacity: 1; }
+.s5[data-k="2"] .L.slope, .s5[data-k="3"] .L.noise, .s5[data-k="4"] .L.sun, .s5[data-k="5"] .L.fac, .s5[data-k="6"] .L.station { opacity: 1; }
+.s5 .pin { position: absolute; left: 960px; top: 544px; width: 0; height: 0; opacity: 0; transition: opacity .4s var(--ease-out) 1s; }
+.s5 .pin::before { content: ''; position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; border: 5px solid var(--blue); background: rgba(35, 78, 203, .12); }
+.s5[data-k="1"] .pin { opacity: 1; }
+.s5 .card5 { position: absolute; left: 64px; top: 64px; width: 640px; padding: 46px 48px 40px; background: var(--surface); border-radius: 32px; box-shadow: 0 0 0 2px var(--line), 0 30px 60px -28px rgba(21, 40, 73, .55); }
+.s5 .card5 h2 { font-size: 68px; line-height: 1.15; font-weight: 840; letter-spacing: -0.035em; }
+.s5 .place { position: relative; height: 50px; margin-top: 18px; font-size: 32px; font-weight: 750; color: var(--blue); }
+.s5 .place span { position: absolute; left: 0; top: 0; transition: opacity .4s var(--ease-out); }
+.s5 .place .p1 { opacity: 0; }
+.s5:not([data-k="0"]) .place .p0 { opacity: 0; }
+.s5:not([data-k="0"]) .place .p1 { opacity: 1; transition-delay: .7s; }
+.s5 .lay { list-style: none; margin-top: 26px; display: grid; gap: 6px; }
+.s5 .lay li { padding: 14px 18px; border-radius: 18px; opacity: .32; transition: opacity .35s var(--ease-out), background-color .35s var(--ease-out); }
+.s5 .lay b { display: flex; align-items: center; gap: 14px; font-size: 36px; font-weight: 820; letter-spacing: -0.02em; }
+.s5 .lay b::before { content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--h); flex: none; }
+.s5 .lay b small { font-size: 24px; font-weight: 650; color: var(--ink-2); letter-spacing: -0.01em; }
+.s5 .lg { display: flex; align-items: center; gap: 10px; margin: 8px 0 0 34px; font-size: 21px; font-weight: 650; color: var(--ink-2); white-space: nowrap; }
+.s5 .lg i { display: flex; flex: none; }
+.s5 .lg i u { width: 34px; height: 14px; text-decoration: none; }
+.s5 .lg i u:first-child { border-radius: 7px 0 0 7px; } .s5 .lg i u:last-child { border-radius: 0 7px 7px 0; }
+.s5[data-k="2"] .lay li:nth-child(-n+1), .s5[data-k="3"] .lay li:nth-child(-n+2), .s5[data-k="4"] .lay li:nth-child(-n+3), .s5[data-k="5"] .lay li:nth-child(-n+4), .s5[data-k="6"] .lay li { opacity: 1; }
+.s5[data-k="2"] .lay li:nth-child(1), .s5[data-k="3"] .lay li:nth-child(2), .s5[data-k="4"] .lay li:nth-child(3), .s5[data-k="5"] .lay li:nth-child(4), .s5[data-k="6"] .lay li:nth-child(5) { background: color-mix(in srgb, var(--h) 12%, #fff); }
+.snap .L, .snap .pin, .snap .place span, .snap .lay li, .snap .piece img, .snap .dd img, .snap .from { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .s5 .L, .s5 .pin, .s5 .place span { transition: opacity .2s linear !important; }
+  .s5:not([data-k="0"]) .L.seoul { transform: none; }
+  .s5 .L.base { transform: none; }
+}
+
+/* ===========================================
+   6 내 기준
+   =========================================== */
+.s6 .count { position: absolute; left: 120px; top: 340px; }
+.s6 .big { font-size: 190px; transform-origin: 0 80%; }
+.s6 .big.land { animation: land .5s var(--ease-out); }
+@keyframes land { from { transform: scale(1.07); } to { transform: none; } }
+.s6 .from { left: 480px; top: 740px; font-size: 38px; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out); }
+.s6.after .from { opacity: 1; transform: none; }
+.s6 .from s { text-decoration-thickness: 3px; color: var(--ink-2); }
+.s6 .piece { left: 1160px; width: 640px; }
+.s6 .chips { top: 380px; height: 111px; }
+.s6 .chips img { left: -8px; width: calc(100% + 8px); }
+.s6 .go { top: 560px; height: 142px; }
+.s6 .piece img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transition: opacity .5s var(--ease-out); }
+.s6 .piece .after { opacity: 0; }
+.s6.picked .chips .after, .s6.after .go .after { opacity: 1; }
+.s6.picked .chips .before, .s6.after .go .before { opacity: 0; }
+.s6 .dd { left: 100px; top: 620px; width: 360px; height: 360px; }
+.s6 .dd img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .35s var(--ease-out); }
+.s6 .dd .found { opacity: 0; }
+.s6.after .dd .found { opacity: 1; }
+.s6.after .dd .think { opacity: 0; }
+
+/* ===========================================
+   4 어디부터?(중): 말로 묻기 → 세 동네가 차례로
+   =========================================== */
+.s4 .ask { position: absolute; left: 120px; top: 380px; width: 940px; font-size: 37px; line-height: 1.4; font-weight: 700; background: var(--blue); color: #fff; padding: 26px 36px; border-radius: 30px 30px 8px 30px; }
+.s4 .dd { left: 120px; top: 660px; width: 300px; height: 300px; }
+.s4 .card { position: absolute; left: 1120px; top: 300px; width: 680px; padding: 44px 48px 48px; background: var(--surface); border-radius: 32px; box-shadow: 0 0 0 2px var(--line), 0 30px 60px -30px rgba(21, 40, 73, .55); }
+.s4 .card .lb { font-size: 30px; font-weight: 700; color: var(--ink-2); margin-bottom: 14px; }
+.s4 .card .row { display: flex; align-items: baseline; gap: 18px; padding: 22px 0; border-top: 2px solid var(--line); font-size: 50px; font-weight: 840; letter-spacing: -0.03em; }
+.s4 .card .row small { font-size: 30px; font-weight: 700; color: var(--ink-2); }
+.s4 .card .row:nth-of-type(2) b { color: var(--blue); }
+.s4 .shot { left: 1090px; top: 120px; width: 720px; height: 636px; }
+.s4 .rec { position: absolute; left: 1090px; top: 810px; font-size: 40px; }
+
+/* ===========================================
+   7 이 건물은?(중): 운영 건물 카드가 펼쳐지고 사실이 하나씩
+   =========================================== */
+.s7 .facts { position: absolute; left: 120px; top: 400px; width: 900px; display: grid; gap: 4px; }
+.s7 .fact { display: grid; grid-template-columns: 250px 1fr; align-items: baseline; padding: 18px 0; border-top: 2px solid var(--line); }
+.s7 .fact .k { display: inline-flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 800; color: var(--h); }
+.s7 .fact .k::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--h); }
+.s7 .fact .v { font-size: 52px; font-weight: 860; letter-spacing: -0.03em; }
+.s7 .fact .v small { display: block; font-size: 26px; font-weight: 650; color: var(--ink-2); letter-spacing: 0; margin-top: 2px; }
+.s7 .bc { position: absolute; left: 1180px; top: 150px; width: 620px; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px var(--line), 0 30px 60px -30px rgba(21, 40, 73, .55); }
+.s7 .bc .crop { width: 620px; }
+.s7 .bc .body { transform-origin: 50% 0; opacity: 0; transform: translateY(-16px); transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); }
+.s7:not([data-k="0"]) .bc .body { opacity: 1; transform: none; }
+.s7 .bc .hl { position: absolute; left: 12px; right: 12px; border-radius: 16px; box-shadow: inset 0 0 0 4px var(--h); opacity: 0; transition: opacity .35s var(--ease-out); }
+.s7[data-k="1"] .hl.h1, .s7[data-k="2"] .hl.h2, .s7[data-k="3"] .hl.h3 { opacity: 1; }
+
+/* ===========================================
+   8 두 곳 중 어디로?(중): 찜 → 나란히 비교 → 링크로 공유
+   =========================================== */
+.s8 .pair { position: absolute; left: 760px; top: 250px; display: flex; gap: 40px; align-items: flex-start; }
+.s8 .bc { width: 500px; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px var(--line), 0 30px 60px -30px rgba(21, 40, 73, .55); opacity: 0; transform: translateY(24px); transition: opacity .45s var(--ease-out), transform .6s var(--ease-out); }
+.s8 .bc + .bc { transition-delay: .07s; }
+.s8 .bc .crop { width: 500px; }
+.s8[data-k="1"] .bc { opacity: 1; transform: none; }
+.s8[data-k="2"] .bc { opacity: 0; transform: translateY(-16px) scale(.98); transition-delay: 0s; }
+.s8 .cmp { position: absolute; left: 760px; top: 250px; width: 1080px; display: grid; gap: 22px; pointer-events: none; }
+.s8 .cmp img { display: block; width: 1080px; height: auto; border-radius: 22px; background: #fff; box-shadow: 0 0 0 2px var(--line), 0 30px 60px -30px rgba(21, 40, 73, .55); opacity: 0; transform: translateY(20px); transition: opacity .5s var(--ease-out) .12s, transform .65s var(--ease-out) .12s; }
+.s8 .cmp img + img { transition-delay: .2s; }
+.s8[data-k="2"] .cmp img { opacity: 1; transform: none; }
+.s8 .saved { position: absolute; left: 120px; top: 420px; font-size: 40px; font-weight: 800; display: flex; align-items: center; gap: 16px; }
+.s8 .saved b { color: var(--blue); font-size: 64px; font-weight: 880; }
+.s8 .steps8 { position: absolute; left: 120px; top: 560px; list-style: none; display: grid; gap: 18px; }
+.s8 .steps8 li { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; opacity: .28; transition: opacity .35s var(--ease-out); display: flex; gap: 18px; align-items: center; }
+.s8 .steps8 li::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); }
+.s8 .steps8 li:nth-child(1), .s8[data-k="2"] .steps8 li:nth-child(2) { opacity: 1; }
+.s8 .steps8 li:nth-child(3) { font-size: 34px; font-weight: 700; opacity: .5; }
+.s8 .steps8 li:nth-child(3)::before { background: var(--muted, #8a94a6); }
+@media (prefers-reduced-motion: reduce) { .s8 .bc, .s8 .cmp img, .s7 .bc .body { transform: none !important; } }
+
+/* ===========================================
+   9 믿어도 돼?(강): 동동이 팀 + 숫자는 근거에서만
+   =========================================== */
+.s9 .plane { left: 120px; right: 120px; top: 270px; padding: 48px 64px 60px; }
+.s9 .q { display: inline-block; font-size: 32px; font-weight: 700; background: var(--blue); color: #fff; padding: 14px 26px; border-radius: 24px 24px 24px 8px; margin-bottom: 48px; }
+.flow { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr 1fr; column-gap: 56px; align-items: start; }
+.node { position: relative; opacity: .3; transition: opacity .4s var(--ease-out); }
+.node.lit { opacity: 1; }
+.node .role { display: flex; align-items: center; gap: 14px; font-size: 36px; font-weight: 800; letter-spacing: -0.02em; }
+.node .role img { width: 56px; height: 56px; flex: none; }
+.node .say { margin-top: 12px; font-size: 30px; line-height: 1.35; color: var(--on-plane-2); font-weight: 600; }
+.node .t { display: inline-block; margin-top: 16px; font-size: 30px; font-weight: 850; color: var(--ink); background: var(--sun); padding: 4px 18px; border-radius: 999px; }
+.node + .node::before { content: ''; position: absolute; left: -44px; top: 28px; width: 30px; height: 3px; border-radius: 2px; background: rgba(195, 206, 230, .45); }
+.team { display: grid; gap: 16px; }
+.team .m { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 750; padding: 12px 18px; border-radius: 16px; background: rgba(255, 255, 255, .07); }
+.team .m img { width: 40px; height: 40px; flex: none; }
+.team .m i { margin-left: auto; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(195, 206, 230, .6); flex: none; }
+.team .m.done i { box-shadow: none; background: var(--sun); }
+.run .m:not(.done) i { background: var(--sun); animation: blink 1s ease-in-out infinite alternate; box-shadow: none; }
+@keyframes blink { from { opacity: 1; } to { opacity: .3; } }
+.s9 .answer { position: absolute; left: 100px; top: 760px; display: flex; align-items: center; gap: 24px; }
+.s9 .answer img { width: 270px; height: 270px; flex: none; }
+.s9 .answer .bubble { position: static; font-size: 48px; }
+.s9 .answer .t { margin-left: 20px; font-size: 30px; color: var(--blue); }
+@media (prefers-reduced-motion: reduce) { .run .m:not(.done) i { animation: none; } }
+
+.s9 .trust { position: absolute; left: 1180px; right: 120px; top: 800px; list-style: none; display: grid; gap: 18px; }
+.s9 .trust li { display: flex; gap: 16px; align-items: baseline; font-size: 36px; font-weight: 780; letter-spacing: -0.02em; line-height: 1.3; opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease-out), transform .5s var(--ease-out); }
+.s9 .trust li::before { content: ''; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--blue); transform: translateY(-4px); }
+.s9.trusted .trust li { opacity: 1; transform: none; }
+.s9.trusted .trust li + li { transition-delay: .12s; }
+@media (prefers-reduced-motion: reduce) { .s9 .trust li { transform: none !important; } }
+
+/* ===========================================
+   10 지금까지와 다음
+   =========================================== */
+.s10 .stats { position: absolute; left: 120px; top: 300px; display: grid; grid-template-columns: auto auto; column-gap: 24px; row-gap: 26px; align-items: baseline; }
+.s10 .big { font-size: 100px; text-align: right; }
+.s10 .su { font-size: 36px; font-weight: 720; }
+.s10 .plane { left: 1200px; right: 120px; top: 300px; padding: 44px 48px; display: grid; gap: 24px; }
+.s10 .plane p { font-size: 36px; line-height: 1.35; font-weight: 750; }
+.s10 .plane .nh { color: var(--sun); font-weight: 850; }
+
+/* ===========================================
+   11 직접 보여드릴게요
+   =========================================== */
+.s11 .title { font-size: 112px; top: 150px; }
+.route { position: absolute; left: 120px; top: 420px; width: 1160px; list-style: none; counter-reset: r; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 24px 60px; }
+.route li { counter-increment: r; font-size: 44px; font-weight: 750; display: flex; align-items: center; gap: 22px; }
+.route li::before { content: counter(r); flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); font-size: 32px; font-weight: 850; }
+.s11 .dd { right: 140px; top: 330px; width: 520px; height: 520px; }
+
+/* ===========================================
+   발표자 도구(무대 밖): 진행 막대·메모·시계
+   =========================================== */
+.progress { position: fixed; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--sun); transform-origin: 0 50%; z-index: 1000; transition: transform .3s var(--ease-out); }
+.notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 46vh; overflow: auto; background: rgba(9, 14, 28, .96); color: #e9eefb; font: 500 22px/1.55 var(--font); padding: 18px 28px 26px; z-index: 1001; display: none; }
+.notes-panel.show { display: block; }
+.notes-head { display: flex; gap: 24px; align-items: baseline; font-weight: 750; color: var(--sun); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.notes-head .over { color: #ff8a7a; }
+.notes-body p { margin: 0 0 8px; }
+.notes-body .src { color: #9fb0d0; font-size: 18px; }
+.slide .notes { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<!-- 등고선 모양 하나를 정의해 장면마다 다시 쓴다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="contour-set">
+      <path d="M1180 -40c140 120 420 90 560 230s60 330 240 420"/>
+      <path d="M1100 -40c160 150 470 120 620 280s70 360 280 470"/>
+      <path d="M1020 -40c180 180 520 150 680 330s80 400 300 520"/>
+      <path d="M940 -40c200 210 570 180 740 380s90 440 320 570"/>
+      <path d="M-40 840c170-50 280 70 450 50s270-160 450-120"/>
+      <path d="M-40 920c180-60 300 80 480 60s290-180 480-130"/>
+      <path d="M-40 1000c190-70 320 90 510 70s310-200 510-140"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+  <!-- ============ 1 표지: 동동이 인사 ============ -->
+  <section class="slide s1" data-target="20" aria-label="표지">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <img class="logo in" src="assets/brand/logo-light.svg" alt="살동말동">
+    <p class="tag in" style="--d:120">살까 말까 고민될 때</p>
+    <p class="meta in muted" style="--d:200">팀 데모데이, 2026년 12월</p>
+    <img class="dd pop" style="--d:260" src="assets/brand/dongdong-hello-light.svg" alt="손을 흔드는 동동이">
+    <aside class="notes">
+      <p>안녕하세요. 집 고를 때 "살까 말까" 고민하는 사람을 돕는 지도, 살동말동입니다. 옆에 있는 친구는 오늘 길잡이 동동이예요.</p>
+      <p>10분 동안 왜 만들었는지와 무엇을 만들었는지 이야기하고, 나머지 10분은 실제 화면으로 보여 드립니다.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 2 주인공의 질문(약) ============ -->
+  <section class="slide s2" data-target="45" data-steps="4" aria-label="집을 구하는 사람의 질문">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">강남역으로 첫 출근,<br>어디에 살아야 할까?</h2>
+    <p class="who in" style="--d:160"><span class="tagx">예시</span>첫 직장을 구한 사회초년생</p>
+    <img class="dd pop" style="--d:300" src="assets/brand/dongdong-think1-light.svg" alt="같이 고민하는 동동이">
+    <p class="thought step" style="--x:1000px; --y:250px">동네는 어떨까?</p>
+    <p class="thought step" style="--x:1200px; --y:430px">집 주변엔 뭐가 있지?</p>
+    <p class="thought step" style="--x:980px; --y:610px">밤엔 조용할까?</p>
+    <p class="thought step" style="--x:1170px; --y:790px">출근은 얼마나 걸리지?</p>
+    <aside class="notes">
+      <p>오늘은 한 사람을 따라가 볼게요. 강남역 근처 회사에 첫 출근을 앞둔 사회초년생이에요. 화면에 '예시'라고 적었듯이 설명을 위한 가상 인물입니다.</p>
+      <p>[다음] 처음 드는 생각은 "동네는 어떨까?" [다음] "집 주변엔 뭐가 있지?" [다음] "밤엔 조용할까?" [다음] "출근은 얼마나 걸리지?"</p>
+      <p>집을 구해 보신 분, 동네를 알아보거나 임장을 가 보신 분이라면 다 해 본 질문일 거예요. 오늘 발표는 이 질문들을 하나씩 따라갑니다.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 3 문제 ============ -->
+  <section class="slide s3" data-target="55" aria-label="가격만 봐선 모르겠어">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">“가격만 봐선<br>모르겠어”</h2>
+    <p class="tagx in" style="--d:100">가상 예시</p>
+    <div class="grid3 head in" style="--d:160">
+      <span></span>
+      <div><p class="bname">A 건물</p><p class="bprice num">월세 1,000/70</p></div>
+      <div><p class="bname">B 건물</p><p class="bprice num">월세 1,000/70</p></div>
+    </div>
+    <div class="rows">
+      <div class="grid3 step"><span class="dk" style="--h:var(--hue-terrain)">언덕</span><span>평지</span><span>오르막 10분</span></div>
+      <div class="grid3 step"><span class="dk" style="--h:var(--hue-noise)">밤 소음</span><span>조용한 골목</span><span>큰길 바로 옆</span></div>
+      <div class="grid3 step"><span class="dk" style="--h:var(--hue-transit)">출근</span><span>25분</span><span>50분</span></div>
+      <div class="grid3 step"><span class="dk" style="--h:var(--hue-building)">연식</span><span>2019년</span><span>1992년</span></div>
+    </div>
+    <aside class="notes">
+      <p>매물 앱을 열면 가격부터 보여요. 그런데 가격이 똑같은 두 건물이 있다면요?</p>
+      <p>[다음] 한 곳은 평지, 다른 곳은 오르막 10분. [다음] 한 곳은 조용한 골목, 다른 곳은 큰길 바로 옆. [다음] 출근은 25분과 50분. [다음] 지어진 해도 27년 차이가 나요.</p>
+      <p>매일 사는 하루를 바꾸는 건 이런 차이인데, 가격표에는 안 나와요. 그래서 주인공은 이렇게 말하죠. "가격만 봐선 모르겠어."</p>
+    </aside>
+  </section>
+
+  <!-- ============ 4 어디부터 봐야 하지?(중): 말로 묻기 → 세 동네 ============ -->
+  <section class="slide s4" data-target="55" aria-label="어디부터 봐야 하지?">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">“어디부터<br>봐야 하지?”</h2>
+    <p class="ask in" style="--d:140">강남역까지 40분 안, 전세 3억 이하, 조용한 동네 찾아줘</p>
+    <img class="dd pop" style="--d:280" src="assets/brand/dongdong-front-light.svg" alt="질문을 듣는 동동이">
+    <div class="shot step"><img src="assets/img/dd-result.jpg" alt="동동이 답: 상도4동·상도3동·난곡동 비교표. 맞는 이유, 주의, 강남역 40분 안·전세 3억 이하·밤 소음 조건별 건물 수"></div>
+    <p class="bubble rec step">상도4동을 먼저 권해요</p>
+    <aside class="notes">
+      <p>그래서 동동이에게 평소 말투로 물어봅니다. "강남역까지 40분 안, 전세 3억 이하, 조용한 동네 찾아줘."</p>
+      <p>[다음] 1분 반 뒤 동동이가 실제로 내놓은 답이에요. 상도4동, 상도3동, 난곡동 세 동네를 한 표로 비교하고, 동네마다 맞는 이유와 주의할 점, 조건별로 통과한 건물 수를 보여 줘요. [다음] 결론은 "강남역 출근이 빠르고 예산 안에 조용한 전세 집이 많은 상도4동을 먼저 권해요"예요. 맞는 이유도 동네마다 달라요. 상도4동은 큰길에서 떨어진 집, 상도3동은 버스, 난곡동은 편의점이에요.</p>
+      <p>검색어를 맞출 필요 없이 말로 물으면 됩니다. 어떻게 이 답을 찾았는지는 뒤에서 보여 드릴게요.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 5 그 동네 분위기는?(강): 서울 → 상도4동, 겹 다섯 ============ -->
+  <section class="slide s5" data-target="85" data-steps="6" aria-label="그 동네 분위기는?">
+    <div class="map" role="img" aria-label="운영 지도: 서울 전체에서 동작구 상도4동으로 확대한 뒤 언덕, 밤 소음, 겨울 햇빛, 편의점까지 걷는 시간, 역까지 걷는 시간을 차례로 칠한 화면">
+      <div class="L seoul" style="background-image:url('assets/img/map-seoul.jpg')"></div>
+      <div class="L base" style="background-image:url('assets/img/map-base.jpg')"></div>
+      <div class="L slope" style="background-image:url('assets/img/map-slope.jpg')"></div>
+      <div class="L noise" style="background-image:url('assets/img/map-noise.jpg')"></div>
+      <div class="L sun" style="background-image:url('assets/img/map-sun.jpg')"></div>
+      <div class="L fac" style="background-image:url('assets/img/map-fac.jpg')"></div>
+      <div class="L station" style="background-image:url('assets/img/map-station.jpg')"></div>
+      <i class="pin"></i>
+    </div>
+    <div class="card5 in" style="--d:80">
+      <h2>그 동네<br>분위기는?</h2>
+      <p class="place"><span class="p0">서울 25개 구 전체</span><span class="p1">동작구 상도4동</span></p>
+      <ul class="lay">
+        <li style="--h:var(--hue-terrain)"><b>언덕</b><span class="lg">평지 4% 미만<i><u style="background:rgb(237,217,197)"></u><u style="background:rgb(218,182,151)"></u><u style="background:rgb(195,144,103)"></u><u style="background:rgb(161,110,71)"></u><u style="background:rgb(117,75,50)"></u></i>16% 이상 가파름</span></li>
+        <li style="--h:var(--hue-noise)"><b>밤 소음 <small>평일 밤 11시</small></b><span class="lg">조용 40 dB 미만<i><u style="background:rgb(247,192,188)"></u><u style="background:rgb(232,139,134)"></u><u style="background:rgb(209,86,80)"></u><u style="background:rgb(166,42,39)"></u><u style="background:rgb(110,20,22)"></u></i>70 dB 이상 시끄러움</span></li>
+        <li style="--h:var(--hue-sun)"><b>겨울 햇빛 <small>아래층 바깥벽</small></b><span class="lg">1시간 미만<i><u style="background:rgb(253,224,148)"></u><u style="background:rgb(245,196,78)"></u><u style="background:rgb(223,155,31)"></u><u style="background:rgb(181,116,24)"></u><u style="background:rgb(133,86,24)"></u></i>5시간 이상</span></li>
+        <li style="--h:var(--hue-facility)"><b>편의점까지 걸음</b><span class="lg">3분 미만<i><u style="background:rgb(196,232,190)"></u><u style="background:rgb(143,209,136)"></u><u style="background:rgb(84,178,82)"></u><u style="background:rgb(40,135,44)"></u><u style="background:rgb(20,89,27)"></u></i>15분 이상</span></li>
+        <li style="--h:var(--hue-transit)"><b>역까지 걸음</b><span class="lg">5분 미만<i><u style="background:rgb(189,214,252)"></u><u style="background:rgb(135,178,245)"></u><u style="background:rgb(78,133,230)"></u><u style="background:rgb(37,90,194)"></u><u style="background:rgb(18,55,133)"></u></i>20분 이상</span></li>
+      </ul>
+    </div>
+    <aside class="notes">
+      <p>먼저 볼 동네가 생겼으니 이제 궁금해지죠. 그 동네 분위기는 어떨까?</p>
+      <p>[다음] 서울 전체 지도에서 동동이가 먼저 보라고 한 동작구 상도4동으로 들어갑니다.</p>
+      <p>[다음] 언덕. 연한 색은 평지, 진할수록 가파른 비탈이에요. 매일 오르내릴 길인지 바로 보여요.</p>
+      <p>[다음] 밤 소음. 평일 밤 11시, 100m 칸마다 추정한 소리예요. 연한 분홍이 조용한 쪽, 짙은 빨강이 시끄러운 쪽이에요. 큰길 옆만 짙고 골목 안은 연하죠.</p>
+      <p>[다음] 겨울 햇빛. 겨울에 아래층 바깥벽에 해가 몇 시간 드는지 추정한 거예요. 진할수록 오래 들어요.</p>
+      <p>[다음] 편의점까지 걷는 시간, [다음] 역까지 걷는 시간. 진할수록 멀어요. 같은 지도 위에서 주제만 바꿔 가며 동네를 읽습니다.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 6 내 기준: 고민 → 발견 ============ -->
+  <section class="slide s6" data-target="60" data-steps="1" aria-label="내 기준에 맞는 집만">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">내 조건에 맞는<br>집만 볼 수 있을까?</h2>
+    <div class="count in" style="--d:120">
+      <p class="big num"><span id="critNum">13,816</span><small>동</small></p>
+    </div>
+    <p class="bubble from" id="critFrom">&nbsp;</p>
+    <div class="dd pop" style="--d:300">
+      <img class="think" src="assets/brand/dongdong-think1-light.svg" alt="">
+      <img class="found" src="assets/brand/dongdong-found-light.svg" alt="">
+    </div>
+    <div class="shot piece chips in" style="--d:200">
+      <img class="before" src="assets/img/criteria-chips-before.png" alt="평수 칸: 10평 이하, 10~15평, 15~18평, 18~26평">
+      <img class="after" src="assets/img/criteria-chips-after.png" alt="15~18평과 18~26평을 고른 평수 칸">
+    </div>
+    <div class="shot piece go in" style="--d:260">
+      <img class="before" src="assets/img/criteria-go-before.png" alt="후보 13,816동 보기 단추">
+      <img class="after" src="assets/img/criteria-go-after.png" alt="조건에 맞는 398동 보기 단추">
+    </div>
+    <aside class="notes">
+      <p>[꼭 말하기] 여기서 '398동'은 동네가 아니라 건물 398곳이에요.</p>
+      <p>오른쪽 '내 기준' 판에서 가격, 평수, 주택 유형, 다니는 곳, 동네 생활을 고릅니다. 아무것도 좁히지 않으면 후보가 13,816동이에요.</p>
+      <p>[다음 키] 평수 두 칸, 15~18평과 18~26평을 고르면 그 넓이 거래가 있는 건물만 남아 398동이 됩니다. 고르는 순간 숫자가 바뀌어서 내 조건이 얼마나 빡빡한지 바로 보여요.</p>
+      <p>거래가 3건 미만인 칸은 가격을 가려요. 그런 건물 147동은 목록에서 따로 보여 줍니다.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 7 이 건물은 괜찮을까?(중): 운영 건물 카드 ============ -->
+  <section class="slide s7" data-target="60" data-steps="4" aria-label="이 건물은 괜찮을까?">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">“이 건물은<br>괜찮을까?”</h2>
+    <div class="facts">
+      <div class="fact step" style="--h:var(--hue-price)"><span class="k">전세</span><p class="v num">2억 7,300만<small>최근 1년 실거래 7건의 중앙값</small></p></div>
+      <div class="fact step" style="--h:var(--hue-transit)"><span class="k">역까지 걸음</span><p class="v num">약 5분<small>신대방삼거리역 5번 출구</small></p></div>
+      <div class="fact step" style="--h:var(--hue-facility)"><span class="k">편의점</span><p class="v num">약 3분<small>가장 가까운 편의점까지</small></p></div>
+      <div class="fact step" style="--h:var(--hue-noise)"><span class="k">연식·소리</span><p class="v num">2017년 · 46 dB<small>5층 · 소리는 평일 낮 12시 추정</small></p></div>
+    </div>
+    <div class="bc in" style="--d:140" role="img" aria-label="운영 건물 카드: 연립·다세대 명성하우스, 2017년 준공, 전세 2억 7,300만 7건, 월세 보증금 2억 8,000만 월 5만 1건, 교통 약 5분 신대방삼거리역 5번 출구, 편의점까지 약 3분">
+      <div class="crop head" style="--bw:620px; --bx:0px; --by:-5px; height:102px; background-image:url('assets/img/bldg-a-open.jpg')"></div>
+      <div class="crop body" style="--bw:620px; --bx:0px; --by:-164px; height:470px; background-image:url('assets/img/bldg-a-open.jpg')"></div>
+      <i class="hl h1" style="--h:var(--hue-price); top:104px; height:232px"></i>
+      <i class="hl h2" style="--h:var(--hue-transit); top:410px; height:86px"></i>
+      <i class="hl h3" style="--h:var(--hue-facility); top:497px; height:70px"></i>
+    </div>
+    <aside class="notes">
+      <p>상도동을 돌아보다 마음에 드는 건물이 생겼어요. 지도에서 건물을 누르면 카드가 열립니다.</p>
+      <p>[다음] 먼저 전세. 최근 1년 실거래 7건의 중앙값이 2억 7,300만 원이에요. 주인공 예산 3억 안이죠.</p>
+      <p>[다음] 역까지 걸어서 약 5분, 신대방삼거리역 5번 출구. [다음] 편의점은 3분.</p>
+      <p>[다음] 2017년에 지은 5층 건물이고, 주변 소리는 평일 낮 12시 기준 46 dB로 추정돼요. 가격만 보던 것과 달리, 사는 하루가 그려지죠.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 8 두 곳 중 어디로 임장 갈까?(중): 찜한 카드 두 장 → 같은 자리에서 비교 화면 ============ -->
+  <section class="slide s8" data-target="55" data-steps="2" aria-label="두 곳 중 어디로 임장 갈까?">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">“두 곳 중 어디로<br>임장 갈까?”</h2>
+    <p class="saved in" style="--d:120">찜한 집 <b class="num">2</b></p>
+    <ol class="steps8 in" style="--d:180"><li>찜하기</li><li>나란히 비교</li><li>링크로 같이 보기</li></ol>
+    <div class="pair in" style="--d:200">
+      <div class="bc" role="img" aria-label="찜한 건물 카드: 연립·다세대 명성하우스, 2017년, 전세 2억 7,300만, 교통 약 5분, 편의점 약 3분">
+        <div class="crop" style="--bw:500px; --bx:0px; --by:-4px; height:83px; background-image:url('assets/img/bldg-a-saved.jpg')"></div>
+        <div class="crop body" style="--bw:500px; --bx:0px; --by:-132px; height:380px; background-image:url('assets/img/bldg-a-saved.jpg')"></div>
+      </div>
+      <div class="bc" role="img" aria-label="찜한 건물 카드: 연립·다세대 대흥미소가, 2011년, 매매 4억, 전세 2억 1,000만, 교통 12분, 편의점 약 2분">
+        <div class="crop" style="--bw:500px; --bx:0px; --by:-4px; height:83px; background-image:url('assets/img/bldg-b-saved.jpg')"></div>
+        <div class="crop body" style="--bw:500px; --bx:0px; --by:-132px; height:380px; background-image:url('assets/img/bldg-b-saved.jpg')"></div>
+      </div>
+    </div>
+    <div class="cmp">
+      <img src="assets/img/compare-sum.jpg" alt="담은 2곳 비교, 핵심 차이: 전세 명성하우스 2.7억·대흥미소가 2.1억(차이 6,300만 원), 역까지 걸어서 약 5분·약 12분, 주변 경사 8.3%·11.7%, 사용승인 2017년·2011년">
+      <img src="assets/img/compare-rows.jpg" alt="편의점까지 약 3분·약 2분, 밤 소음 추정 약 43.5 dB·약 41 dB">
+    </div>
+    <aside class="notes">
+      <p>후보가 둘로 좁혀졌어요. 명성하우스와 대흥미소가, 둘 다 전세 3억 안이에요.</p>
+      <p>[다음] 카드 위 책갈피로 두 곳을 찜한 집에 담습니다.</p>
+      <p>[다음] '찜한 집 2곳 비교'를 열면 앱이 핵심 차이를 먼저 모아 줘요. 전세는 2.7억과 2.1억, 6,300만 원 차이. 역까지는 5분과 12분. 편의점은 둘 다 2~3분, 밤 소음도 비슷해요. 6,300만 원 아끼고 7분 더 걸을지, 주인공이 고를 차례예요. 고른 두 곳은 링크로 같이 볼 수 있어요.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 9 믿어도 돼?(강): 동동이 팀 + 숫자는 근거에서만 ============ -->
+  <section class="slide s9" data-target="80" aria-label="믿어도 돼?">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">“믿어도 돼?”</h2>
+    <div class="plane in" style="--d:120">
+      <p class="q">강남역까지 40분 안, 전세 3억 이하, 조용한 동네 찾아줘</p>
+      <div class="flow" id="teamFlow">
+        <div class="node"><p class="role"><img src="assets/brand/dongdong-icon-dark.svg" alt="">이해</p><p class="say">조건 세 가지</p></div>
+        <div class="node"><p class="role"><img src="assets/brand/dongdong-icon-dark.svg" alt="">빠른 답</p><p class="say">먼저 볼 동네</p><span class="t num">10초</span></div>
+        <div class="node"><p class="role"><img src="assets/brand/dongdong-icon-dark.svg" alt="">지휘</p><p class="say">세 동네를<br>나눠 맡김</p></div>
+        <div class="node team">
+          <p class="m"><img src="assets/brand/dongdong-icon-dark.svg" alt="">상도4동<i></i></p>
+          <p class="m"><img src="assets/brand/dongdong-icon-dark.svg" alt="">상도3동<i></i></p>
+          <p class="m"><img src="assets/brand/dongdong-icon-dark.svg" alt="">난곡동<i></i></p>
+        </div>
+        <div class="node"><p class="role"><img src="assets/brand/dongdong-icon-dark.svg" alt="">작성·검증</p><p class="say">비교하고<br>숫자 대조</p></div>
+      </div>
+    </div>
+    <div class="answer" id="teamAnswer">
+      <img src="assets/brand/dongdong-found-light.svg" alt="찾았다는 표정의 동동이">
+      <p class="bubble">상도4동을 먼저 권해요<span class="t num">89초</span></p>
+    </div>
+    <ul class="trust"><li>숫자는 지도 자료에서 센 값만</li><li>거래 적은 칸, 단독·다가구 번지는 가려요</li></ul>
+    <aside class="notes">
+      <p>그런데 이런 답, 믿어도 될까요? 동동이가 어떻게 찾는지 보여 드릴게요.</p>
+      <p>동동이는 혼자 일하지 않아요. 질문을 이해하고, 10초 만에 먼저 볼 동네를 보여 줍니다. 그동안 지휘가 깊게 볼 동네 셋을 골라 분석가 셋에게 동시에 맡기고, 작성이 비교한 뒤 숫자를 근거와 한 번 더 대조해요. 이 질문은 1분 반 만에 결론이 났습니다.</p>
+      <p>그리고 두 가지를 지킵니다. 동동이가 말하는 숫자는 모두 지도 자료에서 센 값이에요. 그리고 거래가 3건 미만인 칸은 금액을 가리고, 번지가 가려진 단독·다가구 거래는 특정 건물과 잇지 않아요.</p>
+      <p>시험 질문 6개를 혼자 풀면 2,400초, 팀은 707초였고 6개 모두 결론을 냈어요. [R 키] 움직임 다시 보기.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 10 지금까지와 다음 ============ -->
+  <section class="slide s10" data-target="45" aria-label="지금까지와 다음">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">지금까지, 그리고 다음</h2>
+    <div class="stats">
+      <p class="big num in" style="--d:150">40</p><p class="su in" style="--d:150">일 동안</p>
+      <p class="big num in" style="--d:420">3,406</p><p class="su in" style="--d:420">번 고쳐 쌓고</p>
+      <p class="big num in" style="--d:690">13,354</p><p class="su in" style="--d:690">개 자동 시험으로 확인</p>
+    </div>
+    <div class="plane in" style="--d:960">
+      <p class="nh">다음</p>
+      <p>경기 버스까지<br>출근 시간 넓히기</p>
+      <p>관심 동네<br>알림과 저장</p>
+    </div>
+    <aside class="notes">
+      <p>11월 10일에 시작해서 40일 동안 3천 번 넘게 고쳐 쌓았어요. 바꿀 때마다 자동 시험 1만 3천여 개가 다시 확인합니다.</p>
+      <p>다음으로는 경기 버스까지 넣어서 경기도에서 출근하는 분들도 시간을 잴 수 있게 하고, 관심 동네 알림과 저장을 붙이려고 합니다.</p>
+      <p>바꿀 때마다 자동 시험이 다시 확인해 주니까, 작은 팀이어도 빠르게 고쳐 나갈 수 있었어요.</p>
+    </aside>
+  </section>
+
+  <!-- ============ 11 직접 보여드릴게요: 동동이 자신감 ============ -->
+  <section class="slide s11" data-target="20" aria-label="직접 보여드릴게요">
+    <svg class="contours" viewBox="0 0 1920 1080" aria-hidden="true"><use href="#contour-set"/></svg>
+    <h2 class="title in">직접 보여드릴게요</h2>
+    <ol class="route in" style="--d:140">
+      <li>동동이에게 질문</li>
+      <li>상도4동 둘러보기</li>
+      <li>내 조건 고르기</li>
+      <li>건물 카드 열기</li>
+      <li>찜하고 비교</li>
+      <li>링크로 공유</li>
+      <li>동동이 답 보기</li>
+    </ol>
+    <img class="dd pop" style="--d:300" src="assets/brand/dongdong-hello-light.svg" alt="손을 흔드는 동동이">
+    <aside class="notes">
+      <p>이제 주인공이 되어 실제 화면으로 따라가 볼게요. 동동이 답은 1~3분 걸리니까 질문을 먼저 던져 두고, 그동안 상도4동을 둘러보고, 내 조건으로 좁히고, 건물 카드를 열어 찜하고 비교하고, 링크로 보낸 뒤, 마지막에 동동이 답을 같이 보겠습니다.</p>
+    </aside>
+  </section>
+
+</main>
+</div>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="notes-panel" id="notesPanel" role="region" aria-label="발표자 메모">
+  <div class="notes-head"><span id="nIndex"></span><span id="nTimer"></span><span id="nLeft"></span><span id="nTarget"></span></div>
+  <div class="notes-body" id="notesBody"></div>
+</div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script>
+/* ===========================================
+   발표 진행기
+   → Space PageDown Enter, 화면 오른쪽 클릭: 다음(장면 안 단계 먼저)
+   ← PageUp Backspace, 화면 왼쪽 1/4 클릭: 이전 / Home End
+   N 메모 / T 시계 다시 / R 움직임 다시 / F 전체 화면 / 주소 #6
+   =========================================== */
+const TOTAL_SEC = 600;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = (id) => document.getElementById(id);
+
+class Deck {
+  constructor() {
+    this.stage = $('deckStage');
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.i = 0; this.stepI = 0; this.t0 = null; this.timers = [];
+    this.scale(); addEventListener('resize', () => this.scale());
+    this.keys();
+    const start = parseInt(location.hash.slice(1), 10);
+    this.go(Number.isFinite(start) ? start - 1 : 0);
+  }
+  scale() {
+    const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+    this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+  }
+  steps(s = this.slides[this.i]) { return [...s.querySelectorAll('.step')]; }
+  nsteps(s = this.slides[this.i]) { return this.steps(s).length || (+s.dataset.steps || 0); }
+  /* 장면 안 단계: data-k로 CSS가 상태를 고른다. instant면 움직임 없이 그 상태로 */
+  setK(s, k, instant) {
+    this.clear();
+    s.dataset.k = k;
+    this.steps(s).forEach((e, j) => e.classList.toggle('on', j < k));
+    if (instant) { s.classList.add('snap'); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove('snap'))); }
+    if (s.classList.contains('s6')) this.crit(s, k > 0, instant || reduce.matches);
+  }
+  go(n, fromBack = false) {
+    n = Math.max(0, Math.min(n, this.slides.length - 1));
+    this.clear();
+    this.i = n;
+    const s = this.slides[n];
+    this.slides.forEach((x, k) => { x.classList.toggle('active', k === n); x.classList.toggle('visible', k === n); x.setAttribute('aria-hidden', k === n ? 'false' : 'true'); });
+    this.stepI = fromBack ? this.nsteps(s) : 0;
+    this.setK(s, this.stepI, true);
+    this.enter(s);
+    history.replaceState(null, '', '#' + (n + 1));
+    $('progress').style.transform = `scaleX(${(n + 1) / this.slides.length})`;
+    $('live').textContent = `${n + 1} / ${this.slides.length} ${s.getAttribute('aria-label')}`;
+    this.renderNotes();
+  }
+  next() {
+    const s = this.slides[this.i];
+    if (this.stepI < this.nsteps(s)) { this.setK(s, ++this.stepI); return; }
+    this.go(this.i + 1);
+  }
+  prev() {
+    const s = this.slides[this.i];
+    if (this.stepI > 0) { this.setK(s, --this.stepI); return; }
+    this.go(this.i - 1, true);
+  }
+  clear() { this.timers.forEach(clearTimeout); this.timers = []; cancelAnimationFrame(this.raf); }
+  enter(s) {
+    if (s.classList.contains('s9')) this.playTeam(s);
+  }
+  /* 장면 6(강): 평수 칸이 먼저 바뀌고(원인) → 숫자가 1.4초 동안 줄고 → 내려앉는 순간 단추·동동이·말풍선이 함께(결과) */
+  crit(s, after, instant) {
+    const num = $('critNum'), big = num.parentElement;
+    const done = () => { s.classList.toggle('landed', after); s.classList.toggle('after', after); $('critFrom').innerHTML = after ? '<s class="num">13,816동</s>에서 평수 두 칸만 골랐어요' : '&nbsp;'; };
+    s.classList.toggle('picked', after);
+    if (instant || !after) { this.count(num, after ? 398 : 13816, true); done(); return; }
+    this.timers.push(setTimeout(() => this.count(num, 398, false, 1400, () => { big.classList.remove('land'); void big.offsetWidth; big.classList.add('land'); done(); }), 200));
+  }
+  count(el, to, instant, dur = 700, onEnd) {
+    cancelAnimationFrame(this.raf);
+    const from = parseInt(el.textContent.replace(/,/g, ''), 10) || 0;
+    if (instant || reduce.matches || from === to) { el.textContent = to.toLocaleString('ko-KR'); onEnd && onEnd(); return; }
+    const t0 = performance.now();
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(from + (to - from) * e).toLocaleString('ko-KR');
+      if (p < 1) this.raf = requestAnimationFrame(tick); else onEnd && onEnd();
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  /* 장면 9: 이해 → 빠른 답 → 지휘 → 분석가 셋 동시 → 작성·검증 → 답. 실제 시간 비율이 아니라 순서를 보여 준다 */
+  playTeam(s) {
+    const nodes = [...s.querySelectorAll('#teamFlow > .node')];
+    const members = [...s.querySelectorAll('.team .m')];
+    const ans = $('teamAnswer');
+    const lit = (k) => nodes[k].classList.add('lit');
+    nodes.forEach(n => n.classList.remove('lit', 'run'));
+    s.classList.remove('trusted');
+    members.forEach(m => m.classList.remove('done'));
+    if (reduce.matches) { nodes.forEach(n => n.classList.add('lit')); members.forEach(m => m.classList.add('done')); ans.style.opacity = 1; s.classList.add('trusted'); return; }
+    ans.style.transition = 'none'; ans.style.opacity = 0;
+    const at = (ms, fn) => this.timers.push(setTimeout(fn, ms));
+    at(500, () => lit(0));
+    at(1000, () => lit(1));
+    at(1500, () => lit(2));
+    at(2000, () => { lit(3); nodes[3].classList.add('run'); });
+    [2700, 3000, 3300].forEach((ms, k) => at(ms, () => members[k].classList.add('done')));
+    at(3400, () => nodes[3].classList.remove('run'));
+    at(3700, () => lit(4));
+    at(4300, () => { ans.style.transition = 'opacity .5s cubic-bezier(0.23,1,0.32,1)'; ans.style.opacity = 1; });
+    at(5000, () => s.classList.add('trusted'));
+  }
+  renderNotes() {
+    const s = this.slides[this.i], n = s.querySelector('.notes');
+    $('notesBody').innerHTML = n ? n.innerHTML : '';
+    $('nIndex').textContent = `${this.i + 1} / ${this.slides.length} ${s.getAttribute('aria-label') || ''}`;
+    const upto = this.slides.slice(0, this.i + 1).reduce((a, x) => a + (+x.dataset.target || 0), 0);
+    $('nTarget').textContent = `이 장면 ${s.dataset.target}초, 여기까지 목표 ${this.fmt(upto)}`;
+    this.tick();
+  }
+  fmt(sec) { const a = Math.abs(sec); return (sec < 0 ? '-' : '') + Math.floor(a / 60) + ':' + String(Math.floor(a % 60)).padStart(2, '0'); }
+  tick() {
+    const el = this.t0 ? (Date.now() - this.t0) / 1000 : 0, left = TOTAL_SEC - el;
+    $('nTimer').textContent = '지난 ' + this.fmt(el);
+    $('nLeft').textContent = '남은 ' + this.fmt(left); $('nLeft').classList.toggle('over', left < 0);
+  }
+  startTimer() { this.t0 = Date.now(); clearInterval(this.tid); this.tid = setInterval(() => this.tick(), 1000); this.tick(); }
+  keys() {
+    const fwd = ['ArrowRight', ' ', 'PageDown', 'Enter'], back = ['ArrowLeft', 'PageUp', 'Backspace'];
+    addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const k = e.key;
+      if (fwd.includes(k)) { e.preventDefault(); if (!this.t0) this.startTimer(); this.next(); }
+      else if (back.includes(k)) { e.preventDefault(); this.prev(); }
+      else if (k === 'Home') this.go(0);
+      else if (k === 'End') this.go(this.slides.length - 1);
+      else if (k === 'n' || k === 'N') $('notesPanel').classList.toggle('show');
+      else if (k === 't' || k === 'T') this.startTimer();
+      else if (k === 'r' || k === 'R') { const s = this.slides[this.i]; this.clear(); s.classList.remove('visible'); void s.offsetWidth; s.classList.add('visible'); this.setK(s, this.stepI, true); this.enter(s); }
+      else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    });
+    document.querySelector('.deck-viewport').addEventListener('click', (e) => { (e.clientX < innerWidth / 4) ? this.prev() : this.next(); });
+  }
+}
+window.deck = new Deck();
+</script>
+</body>
+</html>
