@@ -106,10 +106,19 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
 /* ===========================================
    1 표지
    =========================================== */
-.s1 .logo { position: absolute; left: 112px; top: 270px; width: 1000px; }
-.s1 .tag { position: absolute; left: 124px; top: 660px; font-size: 72px; font-weight: 820; letter-spacing: -0.035em; }
-.s1 .meta { position: absolute; left: 126px; top: 778px; font-size: 32px; font-weight: 600; }
-.s1 .dd { right: 140px; top: 230px; width: 600px; height: 600px; }
+/* 색 점: 앱 범례 색(장면 1·2·3·12). 장면 7의 .fact .k와 겹치지 않게 .kd */
+.kd { display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--h); }
+.s1 .logo { position: absolute; left: 120px; top: 150px; width: 620px; }
+.s1 .tag { position: absolute; left: 126px; top: 420px; font-size: 64px; font-weight: 820; letter-spacing: -0.035em; }
+.s1 .meta { position: absolute; left: 128px; top: 520px; font-size: 30px; font-weight: 600; }
+.s1 .dd { left: 1150px; top: 520px; width: 470px; height: 470px; }
+.s1 .wb { position: absolute; left: var(--x); top: var(--y); transform: rotate(var(--r)); }
+.wb .b { position: relative; background: #fff; border: 2px solid rgba(21, 40, 73, .10); border-radius: 36px; padding: 22px 34px; font-size: 40px; font-weight: 720; letter-spacing: -0.03em; line-height: 1.2; box-shadow: 0 10px 30px rgba(21, 40, 73, .08); white-space: nowrap; display: flex; align-items: center; gap: 14px; }
+.wb .b::after { content: ''; position: absolute; bottom: -15px; left: 56px; width: 26px; height: 26px; background: inherit; border: inherit; border-top: 0; border-left: 0; transform: rotate(45deg); }
+.wb.r .b::after { left: auto; right: 56px; }
+.wb.sm .b { font-size: 32px; padding: 18px 28px; }
+.wb.lg .b { font-size: 46px; }
+.wb .kd { width: 14px; height: 14px; }
 
 /* ===========================================
    2 주인공의 질문(약): 생각 풍선이 하나씩 천천히
@@ -339,10 +348,15 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
     <img class="logo in" src="assets/brand/logo-light.svg" alt="살동말동">
     <p class="tag in" style="--d:120">살까 말까 고민될 때</p>
     <p class="meta in muted" style="--d:200">팀 데모데이, 2026년 12월</p>
-    <img class="dd pop" style="--d:260" src="assets/brand/dongdong-hello-light.svg" alt="손을 흔드는 동동이">
+    <img class="dd pop" style="--d:240" src="assets/brand/dongdong-think1-light.svg" alt="고민하는 동동이">
+    <div class="wb lg" style="--x:1060px; --y:120px; --r:-2deg"><p class="b pop" style="--d:700"><i class="kd" style="--h:var(--hue-price)"></i>이 가격, 괜찮은 걸까?</p></div>
+    <div class="wb r" style="--x:1470px; --y:270px; --r:2.5deg"><p class="b pop" style="--d:1150"><i class="kd" style="--h:var(--hue-transit)"></i>출근은 몇 분?</p></div>
+    <div class="wb" style="--x:900px; --y:290px; --r:1.5deg"><p class="b pop" style="--d:1600"><i class="kd" style="--h:var(--hue-noise)"></i>밤엔 조용할까</p></div>
+    <div class="wb sm" style="--x:830px; --y:470px; --r:-2deg"><p class="b pop" style="--d:2050"><i class="kd" style="--h:var(--hue-terrain)"></i>언덕이 심하진 않겠지</p></div>
+    <div class="wb sm r" style="--x:1540px; --y:450px; --r:-2deg"><p class="b pop" style="--d:2500"><i class="kd" style="--h:var(--hue-sun)"></i>햇빛은 잘 들어?</p></div>
     <aside class="notes">
-      <p>안녕하세요. 집 고를 때 "살까 말까" 고민하는 사람을 돕는 지도, 살동말동입니다. 옆에 있는 친구는 오늘 길잡이 동동이예요.</p>
-      <p>10분 동안 왜 만들었는지와 무엇을 만들었는지 이야기하고, 나머지 10분은 실제 화면으로 보여 드립니다.</p>
+      <p>안녕하세요. 집 고를 때 "살까 말까" 고민하는 사람을 돕는 지도, 살동말동입니다.</p>
+      <p>이 가격 괜찮은지, 출근은 몇 분인지, 밤엔 조용한지. 이런 고민을 지도 위에서 같이 풀어 주는 친구가 동동이예요. 10분 동안 왜 만들었는지와 무엇을 만들었는지 이야기하고, 나머지 10분은 실제 화면으로 보여 드립니다.</p>
     </aside>
   </section>
 
