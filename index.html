@@ -187,6 +187,25 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
 .s3 .pts li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--sun); outline: 4px solid var(--ink); flex: none; }
 .s3 .facts { position: absolute; left: 124px; top: 880px; display: flex; gap: 12px; }
 .s3 .facts span { font-size: 26px; font-weight: 760; background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 24px; }
+.s3 .phones { position: absolute; left: 1270px; top: 220px; width: 600px; height: 760px; pointer-events: none; transition: opacity .6s var(--ease-out), transform .9s var(--ease-expo); }
+.s3 .phones[data-at] { transform: translateX(80px); }
+.s3 .phones[data-at].on { transform: none; }
+.s3[data-k="1"] .phones.on, .s3[data-k="2"] .phones.on { opacity: .42; }
+.s3 .phones.gone { transform: translateX(120px) !important; }
+.s3 .phone { position: absolute; margin: 0; width: 304px; height: 630px; padding: 12px; border-radius: 46px; background: #141a26; box-shadow: 0 0 0 2px #2a3242, 0 40px 70px -36px rgba(21,40,73,.7); }
+.s3 .phone img { display: block; width: 280px; height: 606px; border-radius: 34px; }
+.s3 .phone .pick { position: absolute; margin: 12px 0 0 12px; border-radius: 10px; border: 3px solid var(--sun); box-shadow: 0 0 0 999px rgba(9,14,28,.34); }
+.s3 .phone { overflow: hidden; }
+.s3 .phone.pa { left: 20px; top: 16px; }
+.s3 .phone.pb { left: 282px; top: 76px; }
+.s3 .cite { position: absolute; left: 22px; top: 726px; white-space: nowrap; font-size: 20px; font-weight: 600; color: var(--ink-2); }
+.s3 .bubble { font-size: 32px; padding: 18px 28px; z-index: 2; }
+.s3 .bubble.w1 { left: 1236px; top: 196px; }
+.s3 .bubble.w2 { left: 1506px; top: 478px; }
+.s3 .bubble.w3 { left: 1300px; top: 730px; }
+.s3 .steps i { position: absolute; width: 18px; height: 26px; border-radius: 50%; background: var(--ink-2); }
+.s3 .steps i[data-at] { transform: scale(.4); transition: opacity .3s var(--ease-out), transform .4s var(--ease-expo); transition-delay: calc(var(--d, 0) * 1ms); }
+.s3 .steps i[data-at].on { opacity: .22; transform: none; }
 .s3 .shot { left: 1000px; top: 230px; width: 820px; height: 513px; }
 .s3 .shot[data-at] { transform: translateY(120px); transition: opacity .5s var(--ease-out), transform 1.2s var(--ease-expo); }
 .s3 .shot[data-at].on { transform: none; }
@@ -279,6 +298,7 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
   .s1 .price, .s1 .logo { opacity: 1; transform: none; transition: none; }
   .s4 .cam, .apan, .apan > img, .hl { transition: none !important; }
   .s3 .strike { display: none; }
+  .s3 .phones, .s3 .phones.gone, .s3 .steps i[data-at] { transform: none !important; transition: opacity .2s linear !important; transition-delay: 0s !important; }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .slide .notes { display: none; }
@@ -383,6 +403,19 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
     <h2 class="line" style="top:290px"><span class="rv" data-at="0" data-until="3" style="--d:400"><span>매물 정보는 가격 위주예요</span></span></h2>
     <h2 class="line" style="top:410px"><span class="rv" data-at="1" data-until="3"><span>생활 조건은 직접 가 봐야 알아요</span></span></h2>
     <h2 class="line" style="top:530px"><span class="rv" data-at="2" data-until="3" style="--x:430"><span>임장은 시간이 들어요</span></span></h2>
+    <div class="phones" data-at="0" data-until="3" style="--d:700; --x:0">
+      <figure class="phone pa" role="img" aria-label="직방 모바일 웹, 동작구 상도동 일대 지도. 실거래 표시를 켜면 지도가 1.4억, 3억, 1천만/50 같은 가격 이름표로 가득 찬다">
+        <img src="img/comp-zigbang.jpg" alt=""><i class="pick" style="left:32px; top:84px; width:142px; height:118px"></i>
+      </figure>
+      <figure class="phone pb" role="img" aria-label="다방 모바일 웹, 상도동 매물 목록. 사진 아래 월세 500/42, 월세 500/52 같은 가격이 가장 크게 보인다. 매물 사진과 중개사무소 정보는 흐리게 처리">
+        <img src="img/comp-dabang.jpg" alt=""><i class="pick" style="left:10px; top:316px; width:260px; height:66px"></i>
+      </figure>
+      <p class="cite">직방·다방 웹 화면, 2026-12-19 캡처 · 사진·중개사무소 정보 흐림</p>
+    </div>
+    <p class="bubble w1" data-at="1" data-until="3" style="--d:300">밤엔 시끄러울까?</p>
+    <p class="bubble w2" data-at="1" data-until="3" style="--d:900; --x:60">언덕이 심할까?</p>
+    <p class="bubble w3" data-at="1" data-until="3" style="--d:1500; --x:120">겨울에 해가 들까?</p>
+    <div class="steps" aria-hidden="true"><i data-at="2" data-until="3" style="left:400px; top:976px; --d:150"></i><i data-at="2" data-until="3" style="left:492px; top:958px; --d:290"></i><i data-at="2" data-until="3" style="left:584px; top:976px; --d:430"></i><i data-at="2" data-until="3" style="left:676px; top:958px; --d:570"></i><i data-at="2" data-until="3" style="left:768px; top:976px; --d:710"></i><i data-at="2" data-until="3" style="left:860px; top:958px; --d:850"></i><i data-at="2" data-until="3" style="left:952px; top:976px; --d:990"></i><i data-at="2" data-until="3" style="left:1044px; top:958px; --d:1130"></i></div>
     <i class="strike" data-at="3" data-until="4" aria-hidden="true"></i>
     <h2 class="line n" style="top:260px"><span class="rv" data-at="3" style="--d:620"><span>집 밖에서 먼저</span></span></h2>
     <h2 class="line n" style="top:400px"><span class="rv" data-at="3" style="--d:740"><span>해 보는 임장</span></span></h2>
@@ -392,8 +425,8 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
       <li data-at="4" style="--d:380">동동이에게 말로 물어봐요</li>
     </ul>
     <p class="facts" data-at="4" style="--d:520"><span>서울 25개 구</span><span>매주 실거래 자동 갱신</span><span>검사 통과한 판만 교체</span></p>
-    <div class="frame shot" data-at="4" role="img" aria-label="운영 앱 화면: 상도동 전세 가격 이름표가 붙은 3D 지도"><div class="full" style="background-image:url('img/sangdo-price.jpg')"></div></div>
-    <aside class="notes"><p>매물 정보는 가격 위주예요. 생활 조건은 직접 가 봐야 알고, 임장은 시간이 들어요.</p><p>그래서 집 밖에서 먼저 해 보는 임장을 만들었어요. 가격과 동네의 하루를 한 지도에서 보고, 내 조건에 맞는 집만 남기고, 동동이에게 말로 물어봐요.</p><p>서울 25개 구, 실거래는 매주 자동으로 갱신되고 검사를 통과한 판만 바뀌어요.</p></aside>
+    <div class="frame shot" data-at="3" style="--d:600" role="img" aria-label="운영 앱 화면: 상도동 전세 가격 이름표가 붙은 3D 지도"><div class="full" style="background-image:url('img/sangdo-price.jpg')"></div></div>
+    <aside class="notes"><p>집을 찾을 때 먼저 여는 앱을 보면, 첫 화면과 목록에서 눈에 들어오는 건 가격이에요. 매물 정보는 가격 위주예요.</p><p>그런데 밤에 시끄러운지, 언덕이 심한지, 겨울에 해가 드는지는 직접 가 봐야 알아요. 그래서 임장을 가는데, 임장은 시간이 들어요.</p><p>그래서 집 밖에서 먼저 해 보는 임장을 만들었어요. 가격과 동네의 하루를 한 지도에서 보고, 내 조건에 맞는 집만 남기고, 동동이에게 말로 물어봐요.</p><p>서울 25개 구, 실거래는 매주 자동으로 갱신되고 검사를 통과한 판만 바뀌어요.</p></aside>
   </section>
 
   <!-- ============ 4 데이터 → 기능 ============ -->
@@ -575,7 +608,7 @@ const STOPS = { S1: [1071, 508], S2: [1160, 740], S3: [1208, 877], S4: [1205, 98
 const SCENES = [
   { stop: STOPS.S1, z: .78, at: [1580, 760], w: [1470, 860, 1.6], face: ['hello'] },
   { stop: STOPS.S2, z: .9, at: [1500, 560], w: [1790, 200, 1], face: ['think1', 'think1', 'think1', 'think1', 'think1', 'think1', 'found'] },
-  { stop: STOPS.S3, z: 1, at: [1400, 600], w: [1760, 1000, 1], face: ['think1', 'think1', 'think1', 'front', 'found'] },
+  { stop: STOPS.S3, z: 1, at: [1400, 600], w: [300, 980, .9], wk: [[300, 980, .9], [300, 980, .9], [1140, 980, .9], [1760, 1000, 1], [1760, 1000, 1]], face: ['think1', 'think1', 'think1', 'found', 'hello'] },
   { stop: STOPS.S4, z: 1.2, at: [1100, 600], w: [1790, 250, 1], face: ['front'] },
   { stop: STOPS.S4, z: 1.2, at: [1100, 600], w: [1790, 250, 1], face: ['found', 'think1', 'think1', 'found', 'think1', 'think1', 'think1', 'found', 'found'] },
   { stop: [1262, 1062], z: 1.2, at: [1100, 600], w: [1790, 250, 1], face: ['front', 'think1', 'found'] },
@@ -714,6 +747,7 @@ class Deck {
     if (s.classList.contains('app')) this.appScene(s.querySelector('.apan'), k, instant || reduce.matches);
     if (s.classList.contains('s7')) this.scene7(k, instant || reduce.matches);
     const f = SCENES[this.i].face; this.face(f[Math.min(k, f.length - 1)]);
+    const wk = SCENES[this.i].wk; if (wk && k >= 0) this.walk({ w: wk[Math.min(k, wk.length - 1)] }, instant || reduce.matches);
     if (instant) { void s.offsetWidth; requestAnimationFrame(() => s.classList.remove('snap')); }
   }
   renderNotes() {
