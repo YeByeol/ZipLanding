@@ -285,6 +285,16 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
 .progress { position: fixed; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--sun); transform-origin: 0 50%; z-index: 1000; transition: transform .3s var(--ease-out); }
 .notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 46vh; overflow: auto; background: rgba(9,14,28,.96); color: #e9eefb; font: 500 22px/1.55 var(--font); padding: 18px 28px 26px; z-index: 1001; display: none; }
 .notes-panel.show { display: block; }
+.roll { position: absolute; left: 1009px; top: 713px; width: 400px; height: 54px; border-radius: 17px; background: rgb(35,78,203); color: #fff; display: flex; align-items: center; justify-content: center; white-space: pre; font: 700 16px/22px var(--font); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .5s var(--ease-out); }
+.roll.on { opacity: 1; }
+.roll .acc { display: inline-flex; margin: 0 5px; color: rgb(255,218,85); font-weight: 800; }
+.roll .num { display: inline-flex; height: 22px; }
+.roll .slot { display: inline-block; height: 22px; overflow: hidden; }
+.roll .slot.go { transition: width .75s cubic-bezier(.2,.8,.2,1); }
+.roll .col { display: flex; flex-direction: column; }
+.roll .slot.go .col { transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+.roll .col i { display: block; height: 22px; font-style: normal; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .roll, .roll .slot.go, .roll .slot.go .col { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { .progress { transition: none; } }
 .notes-head { display: flex; gap: 24px; font-weight: 750; color: var(--sun); }
 .notes-head .over { color: #ff8a7a; }
@@ -417,23 +427,36 @@ body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: anti
   </section>
 
   <!-- ============ 5 건물 · 내 기준 · 비교 ============ -->
-  <section class="slide s5 app" data-target="60" aria-label="건물 · 내 기준 · 비교">
+  <section class="slide s5 app" data-target="120" aria-label="건물 · 내 기준 · 비교">
     <div class="full" style="background-image:url('img/sangdo-price.jpg')"></div>
     <div class="dim on"></div>
-    <div class="appwin" data-at="0" style="--d:300" role="img" aria-label="운영 앱 창 1440×900. 건물 패널(명성하우스, 전세 7건 중앙값 2억 7,300만) → 내 기준(평수 15~18평·18~26평을 고르면 후보 24,953동 보기가 조건에 맞는 1,665동 보기로 바뀜) → 담은 2곳 비교(전세 차이 6,300만 원, 역까지 약 5분·약 12분, 주변 경사 8.3%·11.7%, 사용승인 2017·2011년)">
+    <div class="appwin" data-at="0" style="--d:300" role="img" aria-label="운영 앱 창 1440×900. 건물 패널 명성하우스: 시세(전세 7건 중앙값 2억 7,300만) → 생활시설(5분 안 편의점 5곳, 가장 가까운 편의점 도보 약 3분) → 인구·상권(걸어서 5분 안 사업체 702곳, 음식 209·소매 148·수리·개인 85·보건의료 62) → 햇빛(동지 09~15시 해 드는 시간, 동쪽 외벽 확인 30분). 내 기준: 처음 후보 24,953동 → 평수 15~18평·18~26평 1,665동 → 가격 전세 4억 이하 54동 → 주택 유형 연립·다세대 23동. 담은 2곳 비교(전세 차이 6,300만 원, 역까지 약 5분·약 12분, 주변 경사 8.3%·11.7%, 사용승인 2017·2011년)">
       <div class="apan" id="panB">
-        <img class="cur" src="img/app-bldg.jpg" alt=""><img src="img/app-crit-before.jpg" alt=""><img src="img/app-crit-after.jpg" alt=""><img src="img/app-cmp.jpg" alt="">
+        <img class="cur" src="img/app-bldg.jpg" alt=""><img src="img/bldg-fac.jpg" alt=""><img src="img/bldg-pop.jpg" alt=""><img src="img/bldg-sun.jpg" alt=""><img src="img/crit-0.jpg" alt=""><img src="img/crit-1.jpg" alt=""><img src="img/crit-2.jpg" alt=""><img src="img/crit-3.jpg" alt=""><img src="img/app-cmp.jpg" alt="">
         <i class="hl" style="left:996px; top:204px; width:416px; height:184px"></i>
-        <i class="hl" style="left:998px; top:450px; width:418px; height:322px"></i>
+        <i class="hl" style="left:1000px; top:358px; width:400px; height:202px"></i>
+        <i class="hl" style="left:1000px; top:440px; width:400px; height:290px"></i>
+        <i class="hl" style="left:1004px; top:508px; width:394px; height:186px"></i>
+        <i class="hl" style="left:1004px; top:708px; width:410px; height:64px"></i>
+        <i class="hl" style="left:1192px; top:262px; width:204px; height:68px"></i>
+        <i class="hl" style="left:1002px; top:290px; width:408px; height:112px"></i>
+        <i class="hl" style="left:1232px; top:262px; width:148px; height:56px"></i>
         <i class="hl" style="left:260px; top:310px; width:910px; height:142px"></i>
+        <div class="roll" id="rollB" aria-hidden="true"><span class="pre">후보</span> <span class="acc"><span class="num"></span>동</span> 보기</div>
       </div>
     </div>
     <div class="cap">
       <span class="rv" data-at="0" data-until="1" style="--d:500"><span><em>실거래 7건</em><i>→</i>건물 패널 · 전세 중앙값 2억 7,300만</span></span>
-      <span class="rv" data-at="1" data-until="2" style="--d:320"><span><em>내 기준 · 평수 두 칸</em><i>→</i>맞는 건물만 남아요</span></span>
-      <span class="rv" data-at="2" style="--d:340"><span><em>찜한 두 곳</em><i>→</i>같은 기준으로 비교 · 공유</span></span>
+      <span class="rv" data-at="1" data-until="2" style="--d:320"><span><em>편의점 · 병원 위치</em><i>→</i>생활시설 · 5분 안 편의점 5곳</span></span>
+      <span class="rv" data-at="2" data-until="3" style="--d:320"><span><em>사업체 위치</em><i>→</i>인구·상권 · 걸어서 5분 안 702곳</span></span>
+      <span class="rv" data-at="3" data-until="4" style="--d:320"><span><em>3D 건물 · 해 위치</em><i>→</i>햇빛 · 동지 오전 9시~오후 3시</span></span>
+      <span class="rv" data-at="4" data-until="5" style="--d:320"><span><em>내 기준</em><i>→</i>처음엔 후보 24,953동</span></span>
+      <span class="rv" data-at="5" data-until="6" style="--d:320"><span><em>평수 · 두 칸</em><i>→</i>1,665동</span></span>
+      <span class="rv" data-at="6" data-until="7" style="--d:320"><span><em>가격 · 전세 4억 이하</em><i>→</i>54동</span></span>
+      <span class="rv" data-at="7" data-until="8" style="--d:320"><span><em>주택 유형 · 연립·다세대</em><i>→</i>23동</span></span>
+      <span class="rv" data-at="8" style="--d:340"><span><em>찜한 두 곳</em><i>→</i>같은 기준으로 비교 · 공유</span></span>
     </div>
-    <aside class="notes"><p>건물을 누르면 실거래 7건을 묶어 전세 중앙값 2억 7,300만 원을 보여줘요.</p><p>내 기준에서 평수 두 칸만 고르면 24,953동 가운데 조건에 맞는 1,665동만 남아요.</p><p>찜한 두 곳은 같은 기준으로 나란히 비교하고 공유할 수 있어요. 전세 차이 6,300만 원, 역까지 약 5분과 12분, 주변 경사 8.3%와 11.7%.</p></aside>
+    <aside class="notes"><p>건물을 누르면 실거래 7건을 묶어 전세 중앙값 2억 7,300만 원을 보여줘요.</p><p>같은 패널에서 주제를 열면 자료가 그대로 기능이 돼요. 생활시설은 5분 안 편의점 5곳과 가장 가까운 곳까지 걷는 길, 인구·상권은 걸어서 5분 안 사업체 702곳과 업종 구성, 햇빛은 동지 오전 9시부터 오후 3시까지 이 건물 외벽에 해가 드는 시간이에요.</p><p>내 기준은 대분류별로 조건을 더해요. 처음 후보 24,953동에서 평수 두 칸이면 1,665동, 전세 4억 이하면 54동, 연립·다세대만 보면 23동이 남아요.</p><p>찜한 두 곳은 같은 기준으로 나란히 비교하고 공유할 수 있어요. 전세 차이 6,300만 원, 역까지 약 5분과 12분, 주변 경사 8.3%와 11.7%.</p></aside>
   </section>
 
   <!-- ============ 6 시간 따라 · 출퇴근 ============ -->
@@ -554,7 +577,7 @@ const SCENES = [
   { stop: STOPS.S2, z: .9, at: [1500, 560], w: [1790, 200, 1], face: ['think1', 'think1', 'think1', 'think1', 'think1', 'think1', 'found'] },
   { stop: STOPS.S3, z: 1, at: [1400, 600], w: [1760, 1000, 1], face: ['think1', 'think1', 'think1', 'front', 'found'] },
   { stop: STOPS.S4, z: 1.2, at: [1100, 600], w: [1790, 250, 1], face: ['front'] },
-  { stop: STOPS.S4, z: 1.2, at: [1100, 600], w: [1790, 250, 1], face: ['found', 'think1', 'found'] },
+  { stop: STOPS.S4, z: 1.2, at: [1100, 600], w: [1790, 250, 1], face: ['found', 'think1', 'think1', 'found', 'think1', 'think1', 'think1', 'found', 'found'] },
   { stop: [1262, 1062], z: 1.2, at: [1100, 600], w: [1790, 250, 1], face: ['front', 'think1', 'found'] },
   { stop: STOPS.S5, z: 1.2, at: [1400, 600], w: [1800, 170, .9], face: ['front', 'front', 'front', 'front', 'front', 'front', 'front', 'found', 'hello'] },
   { stop: [1190, 830], z: .7, at: [1320, 560], w: [1370, 900, .9], face: ['found'] },
@@ -566,7 +589,17 @@ const PUSH4 = [1, 1.02, 1.04, 1.06, 1.08, 1.1];
 const FULL = [0, 0, 1440, 900];
 /* 장면 5·6: 단계마다 첫 화면을 전체로 보였다가 wait 뒤 r 로 확대, 그 뒤 강조. img 가 둘이면 확대 뒤 다음 화면으로 교차 */
 const APP = {
-  panB: [{ img: [0], r: [600, 90, 830, 420], hl: [0] }, { img: [1, 2], r: [700, 430, 730, 380], hl: [1] }, { img: [3], r: [240, 230, 960, 300], hl: [2] }],
+  panB: [
+    { img: [0], r: [600, 90, 830, 420], hl: [0] },
+    { img: [1], r: [380, 100, 1060, 660], hl: [1] },
+    { img: [2], r: [700, 250, 740, 520], hl: [2] },
+    { img: [3], r: [700, 250, 740, 520], hl: [3] },
+    { img: [4], r: [690, 228, 760, 552], hl: [4], roll: ['24,953', '24,953'], pre: '후보' },
+    { img: [5], r: [690, 228, 760, 552], hl: [5, 4], roll: ['24,953', '1,665'], pre: '조건에 맞는', stay: true },
+    { img: [6], r: [690, 228, 760, 552], hl: [6, 4], roll: ['1,665', '54'], pre: '조건에 맞는', stay: true },
+    { img: [7], r: [690, 228, 760, 552], hl: [7, 4], roll: ['54', '23'], pre: '조건에 맞는', stay: true },
+    { img: [8], r: [240, 230, 960, 300], hl: [8] },
+  ],
   panT: [{ img: [0], r: FULL, hl: [0] }, { img: [1], r: [430, 500, 640, 400], hl: [0], wait: 1700 }, { img: [2], r: [560, 100, 880, 620], hl: [1] }],
 };
 const S7 = [
@@ -604,7 +637,7 @@ function drawWorld() {
 /* ===========================================
    발표 진행기: → Space PageDown 다음(장면 안 단계 먼저) · ← PageUp 이전 · Home End · 주소 #n
    =========================================== */
-const TOTAL_SEC = 480;
+const TOTAL_SEC = 540;
 class Deck {
   constructor() {
     this.stage = $('deckStage'); this.layers = [$('world'), $('worldTop')]; this.walker = $('walker');
@@ -708,13 +741,44 @@ class Deck {
   /* 장면 5·6: 같은 앱 창 안에서 전체 → 확대 → 강조 */
   appScene(P, k, instant) {
     const st = APP[P.id][Math.max(0, k)];
-    const last = st.img[st.img.length - 1];
-    if (instant) { this.panTo(P, st.r, true); this.show(P, last, st.hl); return; }
+    const last = st.img[st.img.length - 1], R = P.querySelector('.roll');
+    if (R) R.classList.toggle('on', !!st.roll);
+    if (instant) { this.panTo(P, st.r, true); this.show(P, last, st.hl); if (st.roll) this.roll(R, st.roll[1], st.roll[1], st.pre, true); return; }
+    if (st.stay) {
+      this.panTo(P, st.r); this.show(P, last, []); this.roll(R, st.roll[0], st.roll[0], st.pre, true);
+      this.timers.push(setTimeout(() => this.show(P, last, st.hl), 450));
+      this.timers.push(setTimeout(() => this.roll(R, st.roll[0], st.roll[1], st.pre), 650));
+      return;
+    }
+    if (st.roll) this.roll(R, st.roll[1], st.roll[1], st.pre, true);
     const w = st.wait || 900;
     this.panTo(P, FULL); this.show(P, st.img[0], []);
     this.timers.push(setTimeout(() => this.panTo(P, st.r), w));
     this.timers.push(setTimeout(() => this.show(P, st.img[0], st.hl), w + 1000));
     if (st.img.length > 1) this.timers.push(setTimeout(() => this.show(P, last, st.hl), w + 1800));
+  }
+  /* 롤링 숫자: 자리마다 세로로 굴러 이전 값 → 새 값. 자리 수가 바뀌면 빈 자리 폭이 접힌다 */
+  roll(R, from, to, pre, instant = false) {
+    const CH = [' ', ',', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const N = R.querySelector('.num'), n = Math.max(from.length, to.length);
+    const a = from.padStart(n, ' '), b = to.padStart(n, ' ');
+    R.querySelector('.pre').textContent = pre;
+    const scale = R.offsetWidth ? R.getBoundingClientRect().width / R.offsetWidth : 1;
+    const m = document.createElement('span'); N.appendChild(m);
+    m.textContent = '0'; const wd = m.getBoundingClientRect().width / scale;
+    m.textContent = ','; const wc = m.getBoundingClientRect().width / scale; m.remove();
+    const W = (c) => c === ' ' ? 0 : (c === ',' ? wc : wd);
+    N.innerHTML = [...a].map((c) => `<span class="slot" style="width:${W(c)}px"><span class="col" style="transform:translateY(${-CH.indexOf(c) * 22}px)">${CH.map((x) => `<i>${x === ' ' ? '&nbsp;' : x}</i>`).join('')}</span></span>`).join('');
+    if (from === to) return;
+    const slots = [...N.children];
+    if (instant) { slots.forEach((sl, i) => { sl.style.width = W(b[i]) + 'px'; sl.firstChild.style.transform = `translateY(${-CH.indexOf(b[i]) * 22}px)`; }); return; }
+    void N.offsetWidth;
+    slots.forEach((sl, i) => {
+      const d = (n - 1 - i) * 45;
+      sl.style.transitionDelay = d + 'ms'; sl.firstChild.style.transitionDelay = d + 'ms';
+      sl.classList.add('go'); sl.style.width = W(b[i]) + 'px';
+      sl.firstChild.style.transform = `translateY(${-CH.indexOf(b[i]) * 22}px)`;
+    });
   }
   /* 장면 7: 단계마다 그 단계의 실제 화면으로 바꾸고 역할 줄·결과로 확대 */
   scene7(k, instant) {
